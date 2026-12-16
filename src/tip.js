@@ -9,7 +9,7 @@
  */
 export function calculateTip(amount, percent) {
   if (amount < 0 || percent < 0) {
-    throw new RangeError('amount and percent must be zero or positive');
+    throw new RangeError('Amount and tip cannot be below zero');
   }
   return roundMoney((amount * percent) / 100);
 }
