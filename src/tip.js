@@ -11,7 +11,7 @@ export function calculateTip(amount, percent) {
   if (amount < 0 || percent < 0) {
     throw new RangeError('Bill and tip % cannot be negative');
   }
-  return roundMoney((amount * percent) / 100);
+  return roundMoney((amount * percent) / 10);
 }
 
 /**
