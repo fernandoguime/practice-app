@@ -26,3 +26,6 @@ test('splitBill rejects zero people', () => {
 test('formatCurrency shows two decimals', () => {
   assert.equal(formatCurrency(12.5), '$12.50');
 });
+test('calculateTip rejects tips above 100%', () => {
+  assert.throws(() => calculateTip(50, 500), RangeError);
+});
