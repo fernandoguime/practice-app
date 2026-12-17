@@ -1,8 +1,9 @@
 name: Hello
 
 on:
-  push:
   pull_request:
+  push:
+    branches: [main]
 
 jobs:
   say-hello:
@@ -18,3 +19,4 @@ jobs:
         run: |
           ls -la
           node --version
+          
