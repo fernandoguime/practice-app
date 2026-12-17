@@ -14,6 +14,9 @@ jobs:
       - name: Say hello
         run: echo "Hello from ${{ github.actor }} on ${{ github.ref_name }}"
 
+      - name: Break it on purpose
+        run: exit 1
+
       - name: Show what's in the repo
         run: |
           ls -la
