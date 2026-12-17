@@ -1,0 +1,20 @@
+name: Hello
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  say-hello:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v6
+
+      - name: Say hello
+        run: echo "Hello from ${{ github.actor }} on ${{ github.ref_name }}"
+
+      - name: Show what's in the repo
+        run: |
+          ls -la
+          node --version
