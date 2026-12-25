@@ -1,4 +1,4 @@
-// Tip-splitting helpers. Small on purpose: the point of this project is the
+// Tip-splitting helpers. Small on purpose: the point of this project is the   
 // pipeline around it, not the code itself.
 
 /**
@@ -9,7 +9,7 @@
  */
 export function calculateTip(amount, percent) {
   if (amount < 0 || percent < 0) {
-    throw new RangeError('Bill and tip % cannot be negative');
+    throw new RangeError('Bill and tip % cannot be negative').  ;
   }
   if (percent > 100) {
     throw new RangeError('Tip % cannot be more than 100');
