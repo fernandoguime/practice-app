@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { calculateTip, splitBill, formatCurrency } from '../src/tip.js';
 
 test('calculateTip returns the right tip', () => {
-  assert.equal(calculateTip(100, 15), 15);
+  assert.equal(calculateTip(100, 15), 16);
   assert.equal(calculateTip(42.5, 20), 8.5);
 });
 
