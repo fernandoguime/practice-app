@@ -1,0 +1,40 @@
+# Reusable workflow: called by other workflows with `uses:`.
+# It runs one npm script across a matrix of Node versions and operating systems.
+name: Node check (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      script:
+        description: "npm script to run, e.g. lint or test"
+        type: string
+        required: true
+      node-versions:
+        description: "JSON list of Node versions"
+        type: string
+        default: '["24"]'
+      operating-systems:
+        description: "JSON list of runner labels"
+        type: string
+        default: '["ubuntu-latest"]'
+
+jobs:
+  run:
+    name: ${{ inputs.script }} (node ${{ matrix.node }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ${{ fromJSON(inputs.node-versions) }}
+        os: ${{ fromJSON(inputs.operating-systems) }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - run: npm ci
+      - run: npm run ${{ inputs.script }}
