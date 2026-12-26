@@ -4,40 +4,45 @@ on:
   pull_request:
   push:
     branches: [main]
+    paths-ignore:
+      - "**.md"
+  workflow_dispatch:
+    inputs:
+      full-matrix:
+        description: "Also test on Windows and macOS"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "0 6 * * 1"   # every Monday 06:00 UTC: catches breakage from new tool versions
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: npm
-
-      - run: npm ci
-      - run: npm run lint
+    uses: ./.github/workflows/node-check.yml
+    with:
+      script: lint
 
   test:
+    needs: lint
+    uses: ./.github/workflows/node-check.yml
+    with:
+      script: test
+      node-versions: '["22", "24"]'
+      operating-systems: >-
+        ${{ (github.event_name == 'schedule' || inputs.full-matrix)
+            && '["ubuntu-latest", "windows-latest", "macos-latest"]'
+            || '["ubuntu-latest"]' }}
+
+  ci-passed:
+    # One stable check name to require in branch protection, no matter how the matrix changes.
+    if: always()
+    needs: [lint, test]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: npm
-
-      - run: npm ci
-
-      - name: Run tests (and save a report)
-        run: npm test -- --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=test-results.xml
-
-      - name: Upload test report
-        if: always()
-        uses: actions/upload-artifact@v5
-        with:
-          name: test-results
-          path: test-results.xml
-          retention-days: 7
+      - name: Fail if any needed job failed or was cancelled
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
+      - run: echo "All CI jobs passed"
