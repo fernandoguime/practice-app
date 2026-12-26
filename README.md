@@ -1,6 +1,6 @@
 # practice-app: Tip Splitter
 
-The project you'll use in every lab. It's deliberately tiny: a few functions, some tests, a linter and a build step. That's all a real CI/CD pipeline needs to have something to do.
+The project you'll use in every lab. It's deliberately tiny: a few functions, some tests, a linter and a build step. That's all a real CI/CD pipeline needs to have something to do. helloooo
 
 ## Commands
 
