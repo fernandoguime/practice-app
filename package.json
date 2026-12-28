@@ -1,6 +1,6 @@
 {
   "name": "practice-app",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A tiny tip-splitting calculator used as the practice project for the GitHub & CI/CD course.",
   "type": "module",
   "private": true,
