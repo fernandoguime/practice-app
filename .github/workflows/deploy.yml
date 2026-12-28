@@ -1,0 +1,72 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Never run two deploys at once; queue them instead (don't cancel a deploy half-way).
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+      # Build ONCE, keep the result, deploy the same files everywhere.
+      - name: Save build for staging
+        uses: actions/upload-artifact@v5
+        with:
+          name: site
+          path: dist/
+      - name: Save build for GitHub Pages
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/
+
+  staging:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: site
+          path: site
+      # A real project would upload to a staging server here.
+      # We "deploy" by serving the build and smoke-testing it.
+      - name: Smoke test
+        run: |
+          cd site
+          python3 -m http.server 8080 &
+          sleep 2
+          curl --fail --silent http://localhost:8080/ | grep "Tip Splitter"
+          curl --fail --silent --output /dev/null http://localhost:8080/src/tip.js
+          echo "Staging smoke test passed for ${GITHUB_SHA::7}"
+
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages            # add yourself as a required reviewer on this environment
+      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      pages: write                  # to deploy to Pages
+      id-token: write               # to prove the deploy comes from this workflow
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
